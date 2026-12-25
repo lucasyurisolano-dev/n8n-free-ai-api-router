@@ -1,0 +1,114 @@
+{
+  "name": "05 - Free-Tier AI API Router (Ollama -> Gemini -> OpenRouter)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 05 — Free-Tier AI API Router\nSingle endpoint `/webhook/free-ai-router` used by Workflows 01–04.\nAutomatic fallback order:\n1. Local Ollama (`OLLAMA_BASE_URL`)\n2. Google Gemini Free Tier (`GEMINI_API_KEY`)\n3. OpenRouter Free Models (`OPENROUTER_API_KEY`)\nZero monthly SaaS fees.",
+        "height": 200,
+        "width": 460
+      },
+      "id": "a31e1f8f-b67e-5025-aca5-128028974833",
+      "name": "Setup Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        70
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "free-ai-router",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "470e6b88-cf5d-51c7-9468-3c8c5a1d1e36",
+      "name": "AI Router Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        320
+      ],
+      "webhookId": "064d9f4d-4f9e-5242-b544-85b25232ac0d"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || $input.first().json;\nconst prompt = String(b.prompt || '').trim();\nconst system = String(b.system || 'Be concise and helpful.').trim();\nif (!prompt) throw new Error('prompt is required');\n\nconst errors = [];\n\n// 1. Local Ollama\nconst ollamaUrl = $env.OLLAMA_BASE_URL || 'http://ollama:11434';\nconst ollamaModel = $env.OLLAMA_MODEL || 'llama3.2:1b';\ntry {\n  const res = await this.helpers.httpRequest({\n    method: 'POST',\n    url: `${ollamaUrl}/api/generate`,\n    body: { model: ollamaModel, prompt: `${system}\\n\\n${prompt}`, stream: false },\n    json: true,\n    timeout: 15000\n  });\n  if (res && res.response) {\n    return [{ json: { ok: true, provider: 'ollama-local', model: ollamaModel, reply: String(res.response).trim() } }];\n  }\n} catch (e) { errors.push(`ollama: ${e.message}`); }\n\n// 2. Gemini Free Tier\nconst geminiKey = $env.GEMINI_API_KEY || '';\nconst geminiModel = $env.GEMINI_MODEL || 'gemini-2.0-flash';\nif (geminiKey) {\n  try {\n    const res = await this.helpers.httpRequest({\n      method: 'POST',\n      url: `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiKey}`,\n      body: { contents: [{ parts: [{ text: `${system}\\n\\n${prompt}` }] }] },\n      json: true,\n      timeout: 20000\n    });\n    const txt = res?.candidates?.[0]?.content?.parts?.[0]?.text;\n    if (txt) {\n      return [{ json: { ok: true, provider: 'gemini-free', model: geminiModel, reply: String(txt).trim() } }];\n    }\n  } catch (e) { errors.push(`gemini: ${e.message}`); }\n}\n\n// 3. OpenRouter Free Models\nconst orKey = $env.OPENROUTER_API_KEY || '';\nconst orModel = $env.OPENROUTER_MODEL || 'meta-llama/llama-3.2-3b-instruct:free';\nif (orKey) {\n  try {\n    const res = await this.helpers.httpRequest({\n      method: 'POST',\n      url: 'https://openrouter.ai/api/v1/chat/completions',\n      headers: { Authorization: `Bearer ${orKey}`, 'Content-Type': 'application/json' },\n      body: { model: orModel, messages: [{ role: 'system', content: system }, { role: 'user', content: prompt }] },\n      json: true,\n      timeout: 20000\n    });\n    const txt = res?.choices?.[0]?.message?.content;\n    if (txt) {\n      return [{ json: { ok: true, provider: 'openrouter-free', model: orModel, reply: String(txt).trim() } }];\n    }\n  } catch (e) { errors.push(`openrouter: ${e.message}`); }\n}\n\nreturn [{ json: { ok: false, provider: 'none', reply: '', errors } }];"
+      },
+      "id": "c9e133fe-fc33-5416-8e29-1e78000e3fc3",
+      "name": "Route Across Free Providers",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": "={{ $json.ok ? 200 : 503 }}"
+        }
+      },
+      "id": "55030549-0489-5044-87be-ed9c118cd76a",
+      "name": "Respond JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        320
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Router Webhook": {
+      "main": [
+        [
+          {
+            "node": "Route Across Free Providers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Across Free Providers": {
+      "main": [
+        [
+          {
+            "node": "Respond JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "ff6c8c16-92e4-5894-b5a3-b1c20e8b8f5f",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "new-year-2027-ai-n8n-bundle"
+  },
+  "tags": [
+    {
+      "name": "2027-bundle"
+    },
+    {
+      "name": "ai-router"
+    },
+    {
+      "name": "free-tier"
+    }
+  ]
+}
