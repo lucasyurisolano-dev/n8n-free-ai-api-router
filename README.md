@@ -12,13 +12,17 @@ flowchart LR
   D --> E
 ```
 
-| Option | What You Get | Price | Order / Access |
-| :--- | :--- | :--- | :--- |
-| **Free MIT Repo** | 1 starter n8n workflow JSON + `docker-compose.yml` | **$0** | Included in this repo |
-| **Complete 5-Workflow Pro Pack** | All 5 production n8n JSONs (Email Triage, Lead Scoring, Telegram AI Bot, Obsidian Digest, 3-Tier Free AI Router) + Obsidian Starter Vault + Prompt Pack + Setup Guide | **$19 USD** (Launch Price until Jan 5, 2027) | [Instant Order via PayPal Invoice](https://lucasyurisolano-dev.github.io/n8n-obsidian-daily-digest/#instant-order) |
-| **Done-For-You 48h Setup** | Complete 5-Workflow Pack + custom install & wiring of 1 workflow on your self-hosted stack | **$79 USD** (one-time) | [Book 48h Setup](https://lucasyurisolano-dev.github.io/n8n-obsidian-daily-digest/#instant-order) |
+## Stop `429` & `USAGE_LIMIT_REACHED` Failures Overnight
 
-> **Zero subscriptions.** Pay via PayPal Invoice. Includes 14-day EU/UK withdrawal notice. Need a non-technical 24h landing page or Zapier/Make migration instead? See [SwiftSetup24 ($49 / $99)](https://lucasyurisolano-dev.github.io/done-for-you-24h/#instant-order).
+| Option | What's Included | Delivery | Price (USD) |
+|---|---|---|---|
+| **Open-Source Router (This Repo)** | Core MIT 3-tier fallback template (`Ollama` → `Gemini Free Tier` → `OpenRouter :free`) | Clone now | **$0** |
+| **Pro Pack (5-Workflow Bundle)** | Full 5-workflow production bundle (3-Tier AI Router + Multi-RSS Daily Digest + Idempotent Obsidian Writer + Retry/Error Alerting + 1-command Docker Compose) *(launch price through Jan 5, 2027)* | Instant digital delivery | **$19** |
+| **Done-For-You 24h Custom Stack** | Ready-to-import n8n failover & digest workflows tailored to your providers and channels + 5-minute connection guide (**zero passwords or API keys ever shared**) | Within 24–48h | **$79** |
+
+- **Free Docker & Workflow Generator:** [Stack Generator](https://lucasyurisolano-dev.github.io/n8n-obsidian-daily-digest/#stack-generator)
+- **Order Pro Pack ($19) or Done-For-You Setup ($79) via PayPal USD Invoice:** [Request Instant Order](https://lucasyurisolano-dev.github.io/n8n-obsidian-daily-digest/#instant-order) *(PayPal USD invoice sent automatically; 14-day EU/UK withdrawal terms apply; zero passwords ever requested).*
+- **Need a non-technical 24h landing page or Make/Zapier automation instead?** [SwiftSetup24 ($49 / $99)](https://lucasyurisolano-dev.github.io/done-for-you-24h/#instant-order)
 
 ## Why use this?
 - **Zero monthly AI API bills:** prioritizes local **Ollama** first, then falls back to **Gemini Free Tier** and **OpenRouter `:free`**.
